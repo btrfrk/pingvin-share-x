@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { FormattedMessage } from "react-intl";
-import { TbEdit, TbPlusMinus } from "react-icons/tb";
+import { TbEdit, TbPhoto, TbPlusMinus } from "react-icons/tb";
 import Meta from "../../../components/Meta";
 import DownloadAllButton from "../../../components/share/DownloadAllButton";
 import FileGallery from "../../../components/share/FileGallery";
@@ -182,15 +182,19 @@ const Share = ({ shareId }: { shareId: string }) => {
     getFiles();
   }, []);
 
-  const showViewer =
-    !!share &&
-    // The gallery toggle sets ?view=list|gallery; only a bare ?view
-    // opens the viewer.
-    router.query.view === "" &&
-    shareService.isImageOnlyShare(share.files);
+  const isImageOnly = !!share && shareService.isImageOnlyShare(share.files);
+  // ?files has an empty value; only its presence counts.
+  const showViewer = isImageOnly && router.query.files === undefined;
 
-  const showFiles = () => {
-    const { view: _, ...query } = router.query;
+  const showFiles = () =>
+    router.push(
+      { pathname: router.pathname, query: { ...router.query, files: "" } },
+      undefined,
+      { shallow: true },
+    );
+
+  const showImages = () => {
+    const { files: _, ...query } = router.query;
     router.push({ pathname: router.pathname, query }, undefined, {
       shallow: true,
     });
@@ -284,6 +288,19 @@ const Share = ({ shareId }: { shareId: string }) => {
         </Box>
 
         <Group spacing="xs">
+          {isImageOnly && (
+            <HoverTip label={t("share.viewer.view-images")}>
+              <ActionIcon
+                variant="light"
+                color="victoria"
+                size="lg"
+                aria-label={t("share.viewer.view-images")}
+                onClick={showImages}
+              >
+                <TbPhoto />
+              </ActionIcon>
+            </HoverTip>
+          )}
           {isOwner && (
             <HoverTip label={t("account.shares.button.edit")}>
               <Link href={`/share/${shareId}/edit`}>

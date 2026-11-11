@@ -532,6 +532,7 @@ export default {
   "share.viewer.image-error": "This image can't be displayed.",
   "share.viewer.previous": "Previous image",
   "share.viewer.next": "Next image",
+  "share.viewer.view-images": "View images",
 
   // END /share/[id]
 

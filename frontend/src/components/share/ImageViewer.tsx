@@ -11,6 +11,7 @@ import {
 import {
   getHotkeyHandler,
   useScrollLock,
+  useIdle,
   useWindowEvent,
 } from "@mantine/hooks";
 import { useModals } from "@mantine/modals";
@@ -65,6 +66,13 @@ const useStyles = createStyles((theme) => ({
     objectFit: "contain",
     userSelect: "none",
     transition: "opacity 200ms ease",
+  },
+  chrome: {
+    transition: "opacity 300ms ease",
+  },
+  hidden: {
+    opacity: 0,
+    pointerEvents: "none",
   },
   bar: {
     position: "absolute",
@@ -182,10 +190,22 @@ const ImageViewer = ({
   onEditFiles?: () => void;
   onEditShare?: () => void;
 }) => {
-  const { classes } = useStyles();
+  const { classes, cx } = useStyles();
   const modals = useModals();
   const t = useTranslate();
   useScrollLock(true);
+
+  // Controls stay until the first interaction, then hide while the pointer
+  // rests outside the top bar.
+  const idle = useIdle(2500, {
+    initialState: false,
+    events: ["keydown", "mousemove", "touchmove", "click"],
+  });
+  const [isBarHovered, setIsBarHovered] = useState(false);
+  const chromeClass = cx(
+    classes.chrome,
+    idle && !isBarHovered && classes.hidden,
+  );
 
   const images = useMemo(() => sortForDisplay(share.files), [share.files]);
   const index = Math.max(
@@ -295,7 +315,7 @@ const ImageViewer = ({
 
       {previous && (
         <ActionIcon
-          className={classes.nav}
+          className={cx(classes.nav, chromeClass)}
           style={{ left: 16 }}
           size={44}
           radius="xl"
@@ -307,7 +327,7 @@ const ImageViewer = ({
       )}
       {next && (
         <ActionIcon
-          className={classes.nav}
+          className={cx(classes.nav, chromeClass)}
           style={{ right: 16 }}
           size={44}
           radius="xl"
@@ -318,12 +338,16 @@ const ImageViewer = ({
         </ActionIcon>
       )}
       {images.length > 1 && (
-        <Box className={classes.counter}>
+        <Box className={cx(classes.counter, chromeClass)}>
           {index + 1} / {images.length}
         </Box>
       )}
 
-      <Box className={classes.bar}>
+      <Box
+        className={cx(classes.bar, chromeClass)}
+        onMouseEnter={() => setIsBarHovered(true)}
+        onMouseLeave={() => setIsBarHovered(false)}
+      >
         <Box className={classes.title}>
           <Text weight={600} truncate>
             {share.name || share.id}
