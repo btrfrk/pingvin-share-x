@@ -74,6 +74,11 @@ export class FileSecurityGuard extends ShareSecurityGuard {
         throw new NotFoundException(this._i18n.t("file.notFound"));
       }
 
+      // User recipients get no share token, see ShareSecurityGuard.
+      if (await this.isRecipient(share, user)) {
+        return true;
+      }
+
       // Only the creator and reverse share creator can access the reverse share
       // if it's not public
       if (
