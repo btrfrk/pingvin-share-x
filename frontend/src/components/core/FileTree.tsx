@@ -82,7 +82,7 @@ const computeTotals = (folder: FolderNode) => {
   folder.size = folder.allFiles.reduce((total, file) => total + file.size, 0);
 };
 
-const buildFileTree = <T,>(
+export const buildFileTree = <T,>(
   items: T[],
   getPath: (item: T) => string,
   getSize: (item: T) => number,
@@ -115,7 +115,10 @@ const buildFileTree = <T,>(
   return { ...root, folders: root.folders.map(compactFolder) };
 };
 
-const sortFileTree = (folder: FolderNode, sort?: TableSort): FolderNode => {
+export const sortFileTree = (
+  folder: FolderNode,
+  sort?: TableSort,
+): FolderNode => {
   if (!sort?.property) return folder;
 
   const factor = sort.direction === "asc" ? 1 : -1;
@@ -134,6 +137,13 @@ const sortFileTree = (folder: FolderNode, sort?: TableSort): FolderNode => {
     files: [...folder.files].sort(compare),
   };
 };
+
+// Files in the order the tree renders them: each folder's subfolders before
+// its own files.
+export const flattenFileTree = (folder: FolderNode): FileTreeFile[] => [
+  ...folder.folders.flatMap(flattenFileTree),
+  ...folder.files,
+];
 
 const getFolderPaths = (folder: FolderNode): string[] =>
   folder.folders.flatMap((sub) => [sub.path, ...getFolderPaths(sub)]);
