@@ -231,6 +231,17 @@ const Share = ({ shareId }: { shareId: string }) => {
         <ImageViewer
           share={share}
           recipientId={recipientId}
+          imageId={getQueryString(router.query.i)}
+          onImageChange={(imageId) =>
+            router.replace(
+              {
+                pathname: router.pathname,
+                query: { ...router.query, i: imageId },
+              },
+              undefined,
+              { shallow: true },
+            )
+          }
           onShowFiles={showFiles}
           onEditFiles={
             isOwner ? () => router.push(`/share/${shareId}/edit`) : undefined
