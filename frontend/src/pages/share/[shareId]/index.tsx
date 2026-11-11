@@ -19,6 +19,7 @@ import Meta from "../../../components/Meta";
 import DownloadAllButton from "../../../components/share/DownloadAllButton";
 import FileGallery from "../../../components/share/FileGallery";
 import FileList from "../../../components/share/FileList";
+import ImageViewer from "../../../components/share/ImageViewer";
 import ViewModeToggle from "../../../components/share/ViewModeToggle";
 import { TableSort } from "../../../components/core/SortIcon";
 import showEnterPasswordModal from "../../../components/share/showEnterPasswordModal";
@@ -181,6 +182,20 @@ const Share = ({ shareId }: { shareId: string }) => {
     getFiles();
   }, []);
 
+  const showViewer =
+    !!share &&
+    // The gallery toggle sets ?view=list|gallery; only a bare ?view
+    // opens the viewer.
+    router.query.view === "" &&
+    shareService.isImageOnlyShare(share.files);
+
+  const showFiles = () => {
+    const { view: _, ...query } = router.query;
+    router.push({ pathname: router.pathname, query }, undefined, {
+      shallow: true,
+    });
+  };
+
   if (isRestricted) {
     return (
       <Center style={{ height: "70vh" }}>
@@ -202,16 +217,37 @@ const Share = ({ shareId }: { shareId: string }) => {
     );
   }
 
+  const meta = (
+    <Meta
+      title={t("share.title", { shareId: share?.name || shareId })}
+      description={t("share.description")}
+    />
+  );
+
+  if (showViewer) {
+    return (
+      <>
+        {meta}
+        <ImageViewer
+          share={share}
+          recipientId={recipientId}
+          onShowFiles={showFiles}
+          onEditFiles={
+            isOwner ? () => router.push(`/share/${shareId}/edit`) : undefined
+          }
+          onEditShare={isOwnerOrAdmin ? handleEditClick : undefined}
+        />
+      </>
+    );
+  }
+
   const viewToggle = galleryEnabled ? (
     <ViewModeToggle viewMode={viewMode} onToggle={toggleViewMode} />
   ) : undefined;
 
   return (
     <>
-      <Meta
-        title={t("share.title", { shareId: share?.name || shareId })}
-        description={t("share.description")}
-      />
+      {meta}
 
       <Group position="apart" mb="lg">
         <Box style={{ maxWidth: "70%" }}>

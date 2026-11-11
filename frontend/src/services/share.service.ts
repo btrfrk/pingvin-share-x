@@ -110,6 +110,20 @@ const doesFileSupportPreview = (fileName: string) => {
   return supportedMimeTypes.some((isSupported) => isSupported);
 };
 
+// Formats every current browser renders in an <img>.
+const VIEWER_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "image/avif",
+  "image/bmp",
+];
+
+const isImageOnlyShare = (files: { name: string }[]) =>
+  files.length > 0 &&
+  files.every((file) => VIEWER_IMAGE_TYPES.includes(getMimeType(file.name)));
+
 const isShareTextFile = (fileName: string) => {
   const mimeType = getMimeType(fileName);
 
@@ -425,6 +439,7 @@ export default {
   getMetaData,
   doesFileSupportPreview,
   isShareTextFile,
+  isImageOnlyShare,
   getMyShares,
   getReceivedShares,
   isShareIdAvailable,

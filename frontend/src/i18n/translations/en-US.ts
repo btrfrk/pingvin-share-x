@@ -528,6 +528,9 @@ export default {
   "share.modal.file-preview.error.not-supported.description":
     "Previews are not supported for this file type. Download the file to view it.",
 
+  "share.viewer.show-files": "Show all files",
+  "share.viewer.image-error": "This image can't be displayed.",
+
   // END /share/[id]
 
   // /share/[id]/edit
