@@ -88,10 +88,6 @@ All contributions are welcome, including issues, feature suggestions, pull reque
 This project supports 34 languages so far, an LLM is used to add most translations, 
 but you can help correct these or add more at [CrowdIn](https://crowdin.com/project/pingvin-share-x).
 
-### AI Usage Policy
-
-Anyone submitting code to this repo needs to read and comply with the project's [AI Usage Policy](https://github.com/smp46/pingvin-share-x/blob/main/AI_USAGE_POLICY.md). AI-generated code is welcome, but you need to understand it and explain it in your own words. Please respect the time of maintainers, submissions that do not comply will be closed.
-
 ### Getting started
 
 If you have found a bug, have a suggestion or something else, please open an issue.
